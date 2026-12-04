@@ -41,6 +41,7 @@ extern static [c, "libsolv"] is
     fn pool_setdebuglevel(pool: int, level: i32)
     fn pool_setarch(pool: int, arch: string)
     fn pool_set_installed(pool: int, repo: int)
+    fn pool_addfileprovides(pool: int)
     fn pool_createwhatprovides(pool: int)
     fn pool_str2id(pool: int, s: string, create: i32) -> i32
     fn pool_id2str(pool: int, id: i32) -> string
