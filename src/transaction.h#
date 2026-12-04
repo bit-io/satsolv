@@ -202,3 +202,24 @@ pub fn count_steps(plan: Plan, kind: string) -> i32 is
     end
     return n
 end
+
+;; Pakiety ZAINSTALOWANE, które transakcja zastępuje (upgrade / downgrade / change / reinstall / obsoleted).
+;; `build_plan` (tryb SHOW_ACTIVE) pokazuje tylko stronę „nową” oraz czyste usunięcia (ERASE) — stary NEVRA
+;; zastąpionego pakietu w nim nie występuje, a menedżer bazy zainstalowanych musi go wykreślić.
+;; Wywołuj po udanym `solver::run` (tak jak `build_plan`). Format wierszy: "upgraded foo-1.0-1.x86_64".
+;; Tryb 0 (bez SHOW_ACTIVE) zwraca stronę bierną — zweryfikowane wobec libsolv 0.7 (scripts/check-constants.py
+;; sprawdza stałe, a tests/oracle w lrpm porównuje wynik z prawdziwym solverem).
+pub fn replaced_lines(p: int, s: int) -> [string] is
+    let t: int = create_from_solver(s)
+    let mut out: [string] = []
+    for cls in classify_steps(t, 0) is
+        let k: i32 = cls.type_id
+        if k == REINSTALLED || k == DOWNGRADED || k == CHANGED || k == UPGRADED || k == OBSOLETED is
+            for sid in classify_step_pkgs(t, 0, cls) is
+                out = array_push(out, type_name(k) + " " + pool::solvable_to_str(p, sid))
+            end
+        end
+    end
+    destroy(t)
+    return out
+end
