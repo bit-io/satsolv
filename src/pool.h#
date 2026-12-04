@@ -75,7 +75,13 @@ pub fn set_installed_repo(p: int, repo: int) is
     pool_set_installed(p, repo)
 end
 
-;; Trzeba wywołać po dodaniu wszystkich repo, przed solver_create/solve.
+;; Wolac PRZED create_whatprovides, gdy wczytano filelists (add_rpmmd_filelists): dopisuje do provides pliki,
+;; o ktore ktorykolwiek pakiet ma `Requires: /sciezka` (inaczej zaleznosc od pliku spoza primary nie ma dostawcy).
+pub fn add_file_provides(p: int) is
+    pool_addfileprovides(p)
+end
+
+;; Trzeba wywołać po dodaniu wszystkich repo (i po add_file_provides), przed solver_create/solve.
 pub fn create_whatprovides(p: int) is
     pool_createwhatprovides(p)
 end
